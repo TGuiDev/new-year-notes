@@ -12,8 +12,8 @@
 - Queda de rede no envio: o texto digitado permanece.
 - Cookie de admin adulterado ou vencido: 401.
 
-- [ ] **1. Base:** projeto Next, tokens, BoardUI, env validado, migration `supabase/migrations/0001_notes.sql`.
-- [ ] **2. Notas:** `createNote(db, input, ipHash)`, `listNotes(db, cursor)`, `deleteNote(db, id)`; testes com PGlite; rotas `GET/POST /api/notes`.
-- [ ] **3. Admin:** `signSession`, `verifySession`, limite de login; rotas de sessão e exclusão; testes.
-- [ ] **4. Interface:** cenário, contagem, varal, modal com prévia, leitura, `/admin`.
-- [ ] **5. Verificação:** testes, lint, tipos, build e fluxo real no navegador em 360, 768 e 1280px.
+- [x] **1. Base:** projeto Next, tokens, BoardUI, env validado, migration `supabase/migrations/0001_notes.sql`.
+- [x] **2. Notas:** `createNote(db, input, ipHash)`, `listNotes(db, cursor)`, `deleteNote(db, id)`; testes com PGlite; rotas `GET/POST /api/notes`.
+- [x] **3. Admin:** `signSession`, `verifySession`, limite de login; rotas de sessão e exclusão; testes.
+- [x] **4. Interface:** cenário, contagem, varal, modal com prévia, leitura, `/admin`.
+- [x] **5. Verificação:** testes, lint, tipos, build e fluxo real no navegador em 360, 768 e 1280px.

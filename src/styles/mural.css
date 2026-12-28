@@ -1,0 +1,85 @@
+/* Tokens do mural, somados aos do BoardUI. O app usa sempre o tema escuro. */
+@theme {
+  --color-noite: #101c42;
+  --color-mare: #1d4468;
+  --color-lagoa: #3a7a8c;
+  --color-aurora: #f6b27d;
+  --color-luz: #ffd166;
+  --color-espuma: #f4f7fb;
+  --color-tinta: #1b1f3b;
+
+  /* As cores que se veste na virada. */
+  --color-papel-branco: #fbf9f4;
+  --color-papel-amarelo: #ffd65c;
+  --color-papel-vermelho: #f5776c;
+  --color-papel-verde: #93d9a6;
+  --color-papel-azul: #93c8f2;
+  --color-papel-rosa: #ffb3cb;
+
+  --font-letreiro: var(--font-shrikhand), serif;
+  --font-cursiva: var(--font-caveat), cursive;
+  --font-bastao: var(--font-shantell), sans-serif;
+  --font-maquina: var(--font-elite), monospace;
+
+  --shadow-papel: 0 1px 1px rgb(8 14 36 / 0.25), 0 14px 28px -10px rgb(8 14 36 / 0.55);
+
+  --animate-piscar: piscar 4s ease-in-out infinite;
+  --animate-onda: onda 9s ease-in-out infinite alternate;
+  @keyframes piscar {
+    50% { opacity: 0.45; }
+  }
+  @keyframes onda {
+    from { transform: translateX(-3%); }
+    to { transform: translateX(3%); }
+  }
+}
+
+.dark {
+  --color-accent-300: #ffe3a1;
+  --color-accent-400: #ffdc85;
+  --color-accent-500: #ffd166;
+  --color-accent-600: #f9bd45;
+  --color-accent-700: #e6a52b;
+  --color-background-full: #16284f;
+  --color-background-primary-default: #21396a;
+  --color-background-primary-hover: #2a457c;
+  --color-background-primary-active: #1c325f;
+  --color-background-secondary-default: #1c3260;
+  --color-background-secondary-hover: #21396a;
+  --color-background-tertiary-default: #21396a;
+  --color-background-tertiary-hover: #2a457c;
+  --color-border-button-default: #3a568c;
+  --color-border-button-hover: #5b78b0;
+  --color-separator-border: #2a457c;
+  --color-text-primary: #f4f7fb;
+  --color-text-secondary: #c3d0e6;
+  --color-text-tertiary: #a3b4d1;
+  --color-text-placeholder: #a3b4d1;
+  --color-foreground-icon-secondary: #c3d0e6;
+  --color-foreground-icon-tertiary: #a3b4d1;
+}
+
+html.dark {
+  background-color: var(--color-noite);
+}
+body {
+  background-color: transparent;
+}
+
+@utility ceu {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-noite) 0%,
+    var(--color-noite) 28%,
+    var(--color-mare) 64%,
+    var(--color-lagoa) 86%,
+    var(--color-aurora) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-piscar,
+  .animate-onda {
+    animation: none;
+  }
+}
