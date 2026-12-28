@@ -56,6 +56,7 @@ Ao atualizar uma instalação antiga, rode o comando de novo antes de publicar. 
 
 - Seu nome no título e o horário da virada: `src/shared/config/site.ts`
 - Cores e letras: `src/styles/mural.css`
+- Ícone e imagem do link compartilhado: `icon.svg`, `favicon.ico`, `apple-icon.png` e `opengraph-image.png`, em `src/app/`
 - Papéis e selos: `src/features/notes/options.ts` e `src/features/notes/components/stamp.tsx`
 
 ## Verificar

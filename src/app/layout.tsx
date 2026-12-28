@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Albert_Sans, Caveat, Shantell_Sans, Shrikhand, Special_Elite } from "next/font/google";
+import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Toaster } from "@/components/base/toast/toast";
 import { site } from "@/shared/config/site";
@@ -12,13 +13,27 @@ const shantell = Shantell_Sans({ variable: "--font-shantell", subsets: ["latin"]
 const elite = Special_Elite({ variable: "--font-elite", subsets: ["latin"], weight: "400" });
 
 const title = `Mural de ano novo${site.ownerName ? ` de ${site.ownerName}` : ""}`;
-const description = `Deixe uma mensagem para ${site.year}. Ela fica colada no mural, para todo mundo ver.`;
+const invitation = `Deixe uma mensagem para ${site.ownerName ? `${site.ownerName} em` : "o meu"} ${site.year}`;
+const description = "Escreva um recado, escolha a cor do papel e cole no mural de ano novo.";
 
-export const metadata: Metadata = {
-  title: { default: title, template: `%s · ${title}` },
-  description,
-  openGraph: { title, description, locale: "pt_BR", type: "website" },
-};
+/** Endereço público do site, que os links de compartilhamento exigem por completo. */
+async function siteUrl() {
+  const list = await headers();
+  const host = list.get("x-forwarded-host") ?? list.get("host") ?? "localhost";
+  // Túneis e proxies costumam repassar http por dentro; por fora, o mural é sempre https.
+  const url = `${/^(localhost|127\.0\.0\.1)(:|$)/.test(host) ? "http" : "https"}://${host}`;
+  return new URL(URL.canParse(url) ? url : "http://localhost");
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    metadataBase: await siteUrl(),
+    title: { default: title, template: `%s · ${title}` },
+    description,
+    openGraph: { title: invitation, description, siteName: title, url: "/", locale: "pt_BR", type: "website" },
+    twitter: { card: "summary_large_image", title: invitation, description },
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#2437a8" };
 
