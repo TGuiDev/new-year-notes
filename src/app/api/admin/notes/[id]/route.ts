@@ -1,9 +1,19 @@
 import { assertAdmin } from "@/features/admin/guard";
-import { deleteNote } from "@/features/notes/service";
+import { deleteNote, setHidden } from "@/features/notes/service";
 import { getDb } from "@/shared/lib/db";
-import { assertSameOrigin, handle, ok } from "@/shared/lib/http";
+import { assertSameOrigin, handle, ok, readJson } from "@/shared/lib/http";
 
-export const DELETE = handle(async (request, { params }: { params: Promise<{ id: string }> }) => {
+type Context = { params: Promise<{ id: string }> };
+
+/** Oculta ou volta a mostrar: `{ "hidden": true }`. */
+export const PATCH = handle(async (request, { params }: Context) => {
+  assertSameOrigin(request);
+  await assertAdmin();
+  await setHidden(await getDb(), (await params).id, await readJson(request));
+  return ok(null);
+});
+
+export const DELETE = handle(async (request, { params }: Context) => {
   assertSameOrigin(request);
   await assertAdmin();
   await deleteNote(await getDb(), (await params).id);

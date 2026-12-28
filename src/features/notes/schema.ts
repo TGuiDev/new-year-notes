@@ -32,10 +32,12 @@ export const pinsInput = z.object({
     .refine((ids) => new Set(ids).size === ids.length, "Há uma mensagem repetida na lista."),
 });
 
+export const hiddenInput = z.object({ hidden: z.boolean() });
+
 export type NoteInput = z.infer<typeof noteInput>;
 export type Paper = NoteInput["paper"];
 export type Hand = NoteInput["hand"];
 export type Stamp = NoteInput["stamp"];
-export type Note = NoteInput & { id: number; createdAt: string };
+export type Note = NoteInput & { id: number; createdAt: string; hidden: boolean };
 /** `pinned` vem completo e em ordem em toda página; `notes` traz só as não fixadas. */
 export type NotePage = { pinned: Note[]; notes: Note[]; nextCursor: number | null; total: number };

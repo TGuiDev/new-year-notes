@@ -13,7 +13,7 @@ Não precisa configurar nada: as mensagens ficam num banco local em `.data/`. A 
 
 Para ver a queima de fogos antes da hora, abra `/?virada`.
 
-Em `/admin` dá para apagar mensagens e fixar até 12 no topo do mural, na ordem que você quiser.
+Em `/admin` dá para ocultar ou apagar mensagens e fixar até 12 no topo do mural, na ordem que você quiser.
 
 ## Publicar no seu servidor
 
@@ -47,7 +47,7 @@ Coloque um proxy com HTTPS na frente (Caddy, Nginx ou Traefik). O login de `/adm
 Na [Vercel](https://vercel.com/new), use as mesmas variáveis e um PostgreSQL 10 ou mais novo com SSL. No Supabase, copie o endereço em Connect > Transaction pooler. Antes, crie as tabelas com o mesmo usuário que o mural vai usar:
 
 ```bash
-psql "postgres://usuario:senha@servidor:5432/banco" -f supabase/migrations/0001_notes.sql -f supabase/migrations/0002_pins.sql
+psql "postgres://usuario:senha@servidor:5432/banco" -f supabase/migrations/0001_notes.sql -f supabase/migrations/0002_pins.sql -f supabase/migrations/0003_hidden.sql
 ```
 
 Ao atualizar uma instalação antiga, rode o comando de novo antes de publicar. Repetir é seguro e não apaga mensagens.

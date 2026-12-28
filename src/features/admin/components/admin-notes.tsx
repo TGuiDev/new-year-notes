@@ -2,12 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { RiDeleteBinLine, RiPushpinLine } from "@remixicon/react";
+import { RiDeleteBinLine, RiEyeLine, RiEyeOffLine, RiPushpinLine } from "@remixicon/react";
 import { Button, ButtonLink } from "@/components/base/buttons/button";
 import { AlertDialog } from "@/components/base/modal/modal";
 import { toast } from "@/components/base/toast/toast";
 import type { Note, NotePage } from "@/features/notes/schema";
 import { ApiError, api } from "@/shared/lib/api";
+import { cx } from "@/utils/cx";
 import { PinnedList } from "./pinned-list";
 
 export function AdminNotes({ initial }: { initial: NotePage }) {
@@ -31,7 +32,7 @@ export function AdminNotes({ initial }: { initial: NotePage }) {
         await api("/api/admin/pins", "PUT", { ids: next.map((n) => n.id) });
       } catch (error) {
         fail(error);
-        const page = await api<NotePage>("/api/notes").catch(() => null);
+        const page = await api<NotePage>("/api/admin/notes").catch(() => null);
         if (!page) return;
         setPinned(page.pinned);
         setNotes(page.notes);
@@ -51,6 +52,17 @@ export function AdminNotes({ initial }: { initial: NotePage }) {
     savePins(pinned.filter((n) => n.id !== note.id));
   };
 
+  const toggleHidden = async (note: Note) => {
+    const show = (hidden: boolean) => setNotes((current) => current.map((n) => (n.id === note.id ? { ...n, hidden } : n)));
+    show(!note.hidden);
+    try {
+      await api(`/api/admin/notes/${note.id}`, "PATCH", { hidden: !note.hidden });
+    } catch (error) {
+      show(note.hidden);
+      fail(error);
+    }
+  };
+
   const remove = async (note: Note) => {
     try {
       await api(`/api/admin/notes/${note.id}`, "DELETE");
@@ -66,7 +78,7 @@ export function AdminNotes({ initial }: { initial: NotePage }) {
 
   const loadMore = async () => {
     try {
-      const page = await api<NotePage>(`/api/notes?cursor=${cursor}`);
+      const page = await api<NotePage>(`/api/admin/notes?cursor=${cursor}`);
       setNotes((current) => [...current, ...page.notes]);
       setCursor(page.nextCursor);
     } catch (error) {
@@ -88,7 +100,7 @@ export function AdminNotes({ initial }: { initial: NotePage }) {
       {pinned.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="text-headline-medium">Fixadas no topo</h2>
-          <p className="text-body-regular text-text-secondary">Aparecem primeiro no mural, nesta ordem. Arraste ou use as setas. Para apagar uma delas, desafixe antes.</p>
+          <p className="text-body-regular text-text-secondary">Aparecem primeiro no mural, nesta ordem. Arraste ou use as setas. Para ocultar ou apagar uma delas, desafixe antes.</p>
           <PinnedList notes={pinned} onPreview={setPinned} onSave={savePins} onUnpin={unpin} />
         </section>
       )}
@@ -96,13 +108,17 @@ export function AdminNotes({ initial }: { initial: NotePage }) {
       {pinned.length + notes.length === 0 && <p className="text-body-regular text-text-secondary">Nenhuma mensagem no mural ainda.</p>}
       <ul className="flex flex-col gap-3">
         {notes.map((note) => (
-          <li key={note.id} className="flex items-start gap-2 rounded-3xl border border-border-button-default bg-background-full p-5">
-            <div className="min-w-0 flex-1">
+          <li key={note.id} className={cx("flex flex-wrap items-start gap-3 rounded-3xl border border-border-button-default bg-background-full p-5", note.hidden && "border-dashed")}>
+            <div className="min-w-0 flex-1 basis-40">
+              {note.hidden && <p className="text-caption-1-semibold text-sol">Oculta: só você vê</p>}
               <p className="text-body-medium text-text-primary">{note.name}</p>
               <p className="text-body-regular break-words whitespace-pre-wrap text-text-secondary">{note.message}</p>
             </div>
-            <Button variant="secondary" iconOnly leadingIcon={RiPushpinLine} aria-label={`Fixar a mensagem de ${note.name}`} onClick={() => pin(note)} className="size-11" />
-            <Button variant="secondary" iconOnly leadingIcon={RiDeleteBinLine} aria-label={`Apagar a mensagem de ${note.name}`} onClick={() => setTarget(note)} className="size-11" />
+            <div className="ms-auto flex gap-2">
+              {!note.hidden && <Button variant="secondary" iconOnly leadingIcon={RiPushpinLine} aria-label={`Fixar a mensagem de ${note.name}`} onClick={() => pin(note)} className="size-11" />}
+              <Button variant="secondary" iconOnly leadingIcon={note.hidden ? RiEyeLine : RiEyeOffLine} aria-label={`${note.hidden ? "Mostrar" : "Ocultar"} a mensagem de ${note.name}`} onClick={() => toggleHidden(note)} className="size-11" />
+              <Button variant="secondary" iconOnly leadingIcon={RiDeleteBinLine} aria-label={`Apagar a mensagem de ${note.name}`} onClick={() => setTarget(note)} className="size-11" />
+            </div>
           </li>
         ))}
       </ul>

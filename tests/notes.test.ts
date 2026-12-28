@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { PAGE_SIZE, createNote, deleteNote, listNotes, setPins } from "@/features/notes/service";
+import { PAGE_SIZE, createNote, deleteNote, listAllNotes, listNotes, setHidden, setPins } from "@/features/notes/service";
 import { openLocalDb, type Db } from "@/shared/lib/db";
 
 const valid = { name: "Ana", message: "Feliz 2027!", paper: "amarelo", hand: "cursiva", stamp: "roma" };
@@ -108,5 +108,39 @@ describe("fixadas", () => {
       await expect(setPins(db, input)).rejects.toMatchObject({ status: 400 });
     }
     expect((await state()).pinned).toEqual([a]);
+  });
+});
+
+describe("ocultas", () => {
+  it("somem do mural, da contagem e do topo, e continuam no admin", async () => {
+    const a = (await createNote(db, valid, "a")).id;
+    const b = (await createNote(db, valid, "a")).id;
+    await setPins(db, { ids: [a] });
+    await setHidden(db, String(a), { hidden: true });
+    expect(await listNotes(db)).toMatchObject({ pinned: [], notes: [{ id: b }], total: 1 });
+    expect((await listAllNotes(db)).notes.map((n) => [n.id, n.hidden])).toEqual([[b, false], [a, true]]);
+
+    await setPins(db, { ids: [a, b] });
+    expect((await listNotes(db)).pinned.map((n) => n.id)).toEqual([b]);
+
+    await setHidden(db, String(a), { hidden: false });
+    expect((await listNotes(db)).notes.map((n) => n.id)).toEqual([a]);
+  });
+
+  it("não furam a paginação do mural", async () => {
+    const ids = [];
+    for (let i = 0; i < PAGE_SIZE + 2; i++) ids.push((await createNote(db, valid, `ip${i}`)).id);
+    await setHidden(db, String(ids[1]), { hidden: true });
+    const first = await listNotes(db);
+    const second = await listNotes(db, String(first.nextCursor));
+    expect(first.notes).toHaveLength(PAGE_SIZE);
+    expect(second.notes.map((n) => n.id)).toEqual([ids[0]]);
+  });
+
+  it("recusam corpo inválido e mensagem inexistente", async () => {
+    const { id } = await createNote(db, valid, "a");
+    await expect(setHidden(db, String(id), { hidden: "sim" })).rejects.toMatchObject({ status: 400 });
+    await expect(setHidden(db, String(id + 1), { hidden: true })).rejects.toMatchObject({ status: 404 });
+    await expect(setHidden(db, "abc", { hidden: true })).rejects.toMatchObject({ status: 404 });
   });
 });

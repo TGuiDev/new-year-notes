@@ -1,8 +1,8 @@
 import type { Db } from "@/shared/lib/db";
 import { HttpError } from "@/shared/lib/http";
 import { allowAttempt } from "@/shared/lib/rate-limit";
-import { countNotes, insertNote, removeNote, replacePins, selectNotes, selectPinned } from "./repository";
-import { noteInput, pinsInput, type Note, type NotePage } from "./schema";
+import { countNotes, insertNote, removeNote, replacePins, selectNotes, selectPinned, updateHidden } from "./repository";
+import { hiddenInput, noteInput, pinsInput, type Note, type NotePage } from "./schema";
 
 const MAX_ID = 2_147_483_647;
 export const PAGE_SIZE = 48;
@@ -23,18 +23,34 @@ export async function createNote(db: Db, input: unknown, ipHash: string): Promis
   return insertNote(db, parsed.data);
 }
 
-export async function listNotes(db: Db, cursor?: string | null): Promise<NotePage> {
+async function readPage(db: Db, cursor: string | null | undefined, withHidden: boolean): Promise<NotePage> {
   const before = /^\d{1,10}$/.test(cursor ?? "") ? Math.min(Number(cursor), MAX_ID) : MAX_ID;
-  const [pinned, rows, total] = await Promise.all([selectPinned(db), selectNotes(db, before, PAGE_SIZE + 1), countNotes(db)]);
+  const [pinned, rows, total] = await Promise.all([selectPinned(db), selectNotes(db, before, PAGE_SIZE + 1, withHidden), countNotes(db)]);
   const notes = rows.slice(0, PAGE_SIZE);
   return { pinned, notes, total, nextCursor: rows.length > PAGE_SIZE ? notes[notes.length - 1].id : null };
 }
 
+/** O que qualquer visitante pode ver. */
+export const listNotes = (db: Db, cursor?: string | null) => readPage(db, cursor, false);
+
+/** Inclui as ocultas. Use só depois de conferir a sessão de admin. */
+export const listAllNotes = (db: Db, cursor?: string | null) => readPage(db, cursor, true);
+
+const notFound = () => new HttpError(404, "nao_encontrada", "Essa mensagem não existe mais.");
+
+function parseId(id: string): number {
+  if (!/^\d{1,10}$/.test(id) || Number(id) > MAX_ID) throw notFound();
+  return Number(id);
+}
+
 export async function deleteNote(db: Db, id: string): Promise<void> {
-  const valid = /^\d{1,10}$/.test(id) && Number(id) <= MAX_ID;
-  if (!valid || !(await removeNote(db, Number(id)))) {
-    throw new HttpError(404, "nao_encontrada", "Essa mensagem já não está no mural.");
-  }
+  if (!(await removeNote(db, parseId(id)))) throw notFound();
+}
+
+export async function setHidden(db: Db, id: string, input: unknown): Promise<void> {
+  const parsed = hiddenInput.safeParse(input);
+  if (!parsed.success) throw new HttpError(400, "validacao", "Diga se a mensagem fica oculta ou não.");
+  if (!(await updateHidden(db, parseId(id), parsed.data.hidden))) throw notFound();
 }
 
 export async function setPins(db: Db, input: unknown): Promise<void> {
