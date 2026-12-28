@@ -7,13 +7,18 @@ export interface Db {
   query<T>(sql: string, params?: (string | number)[]): Promise<T[]>;
 }
 
+/** Todas as migrations são idempotentes, então aplicar de novo é seguro. */
+async function applyMigrations(run: (sql: string) => Promise<unknown>) {
+  const dir = path.join(process.cwd(), "supabase/migrations");
+  for (const file of (await readdir(dir)).sort()) await run(await readFile(path.join(dir, file), "utf8"));
+}
+
 /** Postgres embutido, para desenvolvimento e testes. Aplica as migrations sozinho. */
 export async function openLocalDb(dataDir?: string): Promise<Db> {
   const { PGlite } = await import("@electric-sql/pglite");
   if (dataDir) await mkdir(dataDir, { recursive: true });
   const pg = new PGlite(dataDir);
-  const dir = path.join(process.cwd(), "supabase/migrations");
-  for (const file of (await readdir(dir)).sort()) await pg.exec(await readFile(path.join(dir, file), "utf8"));
+  await applyMigrations((sql) => pg.exec(sql));
   return { query: async <T>(sql: string, params: (string | number)[] = []) => (await pg.query<T>(sql, params)).rows };
 }
 
@@ -27,7 +32,16 @@ export function sslOptions(url: string): { ssl?: "require" | false } {
 async function openPostgres(url: string): Promise<Db> {
   const { default: postgres } = await import("postgres");
   // prepare: false é exigido pelo pooler de transações do Supabase.
-  const sql = postgres(url, { prepare: false, max: 5, connect_timeout: 10, ...sslOptions(url) });
+  const sql = postgres(url, { prepare: false, max: 5, connect_timeout: 10, onnotice: () => {}, ...sslOptions(url) });
+  // Ligado na imagem Docker. Se o banco ainda não subiu, a próxima requisição tenta de novo.
+  if (process.env.MIGRATE_ON_START === "1") {
+    try {
+      await applyMigrations((text) => sql.unsafe(text));
+    } catch (error) {
+      await sql.end({ timeout: 1 });
+      throw error;
+    }
+  }
   return {
     query: async <T>(text: string, params: (string | number)[] = []) =>
       [...(await sql.unsafe(text, params))] as unknown as T[],
