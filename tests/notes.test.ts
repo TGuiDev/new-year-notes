@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { PAGE_SIZE, createNote, deleteNote, listNotes } from "@/features/notes/service";
+import { PAGE_SIZE, createNote, deleteNote, listNotes, setPins } from "@/features/notes/service";
 import { openLocalDb, type Db } from "@/shared/lib/db";
 
 const valid = { name: "Ana", message: "Feliz 2027!", paper: "amarelo", hand: "cursiva", stamp: "roma" };
@@ -69,5 +69,44 @@ describe("mensagens", () => {
     await deleteNote(db, String(id));
     await expect(deleteNote(db, String(id))).rejects.toMatchObject({ status: 404 });
     await expect(deleteNote(db, "abc")).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("fixadas", () => {
+  const add = async (count: number) => {
+    const ids = [];
+    for (let i = 0; i < count; i++) ids.push((await createNote(db, valid, `ip${i}`)).id);
+    return ids;
+  };
+  const state = async () => {
+    const page = await listNotes(db);
+    return { pinned: page.pinned.map((n) => n.id), notes: page.notes.map((n) => n.id), total: page.total };
+  };
+
+  it("seguem a ordem escolhida e saem da lista comum", async () => {
+    const [a, b, c] = await add(3);
+    await setPins(db, { ids: [c, a] });
+    expect(await state()).toEqual({ pinned: [c, a], notes: [b], total: 3 });
+    await setPins(db, { ids: [a, b, c] });
+    expect(await state()).toEqual({ pinned: [a, b, c], notes: [], total: 3 });
+    await setPins(db, { ids: [] });
+    expect(await state()).toEqual({ pinned: [], notes: [c, b, a], total: 3 });
+  });
+
+  it("ignoram mensagem já apagada", async () => {
+    const [a, b] = await add(2);
+    await deleteNote(db, String(a));
+    await setPins(db, { ids: [a, b] });
+    expect((await state()).pinned).toEqual([b]);
+  });
+
+  it("recusam repetidas, excesso e formato errado sem mudar nada", async () => {
+    const [a] = await add(1);
+    await setPins(db, { ids: [a] });
+    const tooMany = Array.from({ length: 13 }, (_, i) => i + 1);
+    for (const input of [{ ids: [a, a] }, { ids: tooMany }, { ids: ["1"] }, { ids: [1.5] }, {}, null]) {
+      await expect(setPins(db, input)).rejects.toMatchObject({ status: 400 });
+    }
+    expect((await state()).pinned).toEqual([a]);
   });
 });

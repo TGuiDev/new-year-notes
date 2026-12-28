@@ -14,7 +14,7 @@ export function PaperNote({ note, clamp = false, className }: {
   return (
     <div
       className={cx(
-        "papel relative flex min-h-48 w-full flex-col gap-4 p-5 pt-8 text-tinta shadow-recorte transition-colors duration-300",
+        "papel relative flex min-h-48 w-full flex-col gap-4 p-5 pt-8 text-tinta shadow-recorte transition-[background-color,box-shadow] duration-500 ease-out",
         paperOptions[note.paper].className,
         className,
       )}

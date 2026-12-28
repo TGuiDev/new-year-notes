@@ -13,6 +13,7 @@ import { Scraps } from "@/features/scene/components/scraps";
 import { Sidewalk } from "@/features/scene/components/sidewalk";
 import { confettiFrom } from "@/features/scene/confetti";
 import { useSecondsLeft } from "@/features/scene/use-seconds-left";
+import { useSmoothScroll } from "@/features/scene/use-smooth-scroll";
 import { site } from "@/shared/config/site";
 import { api } from "@/shared/lib/api";
 import { cx } from "@/utils/cx";
@@ -50,6 +51,7 @@ function MarginBursts({ count }: { count: number }) {
 
 export function Mural({ initial }: { initial: NotePage | null }) {
   const [notes, setNotes] = useState<Note[]>(initial?.notes ?? []);
+  const [pinned, setPinned] = useState<Note[]>(initial?.pinned ?? []);
   const [cursor, setCursor] = useState(initial?.nextCursor ?? null);
   const [total, setTotal] = useState(initial?.total ?? 0);
   const [failed, setFailed] = useState(!initial);
@@ -60,10 +62,13 @@ export function Mural({ initial }: { initial: NotePage | null }) {
   const [party, setParty] = useState(false);
   const seconds = useSecondsLeft();
   const turned = seconds === 0;
+  const shown = pinned.length + notes.length;
+  useSmoothScroll();
 
   const refresh = useCallback(async () => {
     try {
       const latest = await api<NotePage>("/api/notes");
+      setPinned(latest.pinned);
       setNotes((current) => mergeLatest(current, latest));
       setCursor((current) => (latest.nextCursor === null || current === null ? latest.nextCursor : Math.min(current, latest.nextCursor)));
       setTotal(latest.total);
@@ -165,20 +170,23 @@ export function Mural({ initial }: { initial: NotePage | null }) {
 
         <main className="relative flex-1 pt-10 pb-24 sm:pt-0">
           <h2 className="sr-only">Mensagens no mural{total ? ` (${total})` : ""}</h2>
-          <MarginBursts count={Math.ceil(notes.length / NOTES_PER_BURST)} />
-          <Scraps count={16 + Math.min(notes.length * 4, 120)} seed={31} />
+          <MarginBursts count={Math.ceil(shown / NOTES_PER_BURST)} />
+          <Scraps count={16 + Math.min(shown * 4, 120)} seed={31} />
           {failed ? (
             <div className="relative mx-auto flex max-w-md flex-col items-center gap-4 px-5 py-10 text-center">
               <p className="text-headline-medium">Não foi possível carregar as mensagens.</p>
               <Button variant="secondary" onClick={retry} className="h-11 px-4">Tentar de novo</Button>
             </div>
-          ) : notes.length === 0 ? (
+          ) : shown === 0 ? (
             <p className="relative mx-auto max-w-lg px-5 py-12 text-center font-letreiro text-3xl leading-tight text-creme">
               O mural ainda está vazio. A primeira mensagem pode ser a sua.
             </p>
           ) : (
             <div className="relative mx-auto max-w-[100rem] px-6 sm:px-12 lg:px-20">
               <ul className="grid grid-cols-1 items-start gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                {pinned.map((note) => (
+                  <TapedNote key={note.id} note={note} pinned onOpen={() => setReading(note)} />
+                ))}
                 {notes.map((note) => (
                   <TapedNote key={note.id} note={note} fresh={note.id === freshId} onOpen={() => setReading(note)} onStuck={onStuck} />
                 ))}

@@ -24,9 +24,18 @@ export const noteInput = z.object({
   stamp: z.enum(STAMPS),
 });
 
+export const MAX_PINS = 12;
+export const pinsInput = z.object({
+  ids: z
+    .array(z.int().positive().max(2_147_483_647))
+    .max(MAX_PINS, `Dá para fixar até ${MAX_PINS} mensagens. Desafixe uma antes.`)
+    .refine((ids) => new Set(ids).size === ids.length, "Há uma mensagem repetida na lista."),
+});
+
 export type NoteInput = z.infer<typeof noteInput>;
 export type Paper = NoteInput["paper"];
 export type Hand = NoteInput["hand"];
 export type Stamp = NoteInput["stamp"];
 export type Note = NoteInput & { id: number; createdAt: string };
-export type NotePage = { notes: Note[]; nextCursor: number | null; total: number };
+/** `pinned` vem completo e em ordem em toda página; `notes` traz só as não fixadas. */
+export type NotePage = { pinned: Note[]; notes: Note[]; nextCursor: number | null; total: number };

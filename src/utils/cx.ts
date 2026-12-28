@@ -36,7 +36,7 @@ const TEXT_STYLE_SUFFIXES = TEXT_FAMILIES.flatMap((family) =>
 const twMerge = extendTailwindMerge({
   extend: {
     // Sombras do cartaz (styles/mural.css), para substituírem as do BoardUI.
-    theme: { shadow: ["recorte", "adesivo-sol", "adesivo-coral"] },
+    theme: { shadow: ["recorte", "recorte-alto", "adesivo-sol", "adesivo-coral"] },
     classGroups: {
       "font-size": [{ text: TEXT_STYLE_SUFFIXES }],
     },

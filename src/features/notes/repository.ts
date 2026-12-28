@@ -15,8 +15,22 @@ export async function insertNote(db: Db, n: NoteInput): Promise<Note> {
 }
 
 export async function selectNotes(db: Db, beforeId: number, limit: number): Promise<Note[]> {
-  const rows = await db.query<Row>(`select ${COLUMNS} from notes where id < $1 order by id desc limit $2`, [beforeId, limit]);
+  const rows = await db.query<Row>(`select ${COLUMNS} from notes where pin is null and id < $1 order by id desc limit $2`, [beforeId, limit]);
   return rows.map(toNote);
+}
+
+export async function selectPinned(db: Db): Promise<Note[]> {
+  return (await db.query<Row>(`select ${COLUMNS} from notes where pin is not null order by pin, id`)).map(toNote);
+}
+
+/** Troca todas as fixadas num comando só. Ids que já não existem são ignorados. */
+export async function replacePins(db: Db, ids: number[]): Promise<void> {
+  await db.query(
+    `update notes set pin = array_position(list.ids, notes.id)
+     from (select string_to_array($1, ',')::int[] as ids) list
+     where notes.pin is not null or notes.id = any(list.ids)`,
+    [ids.join(",")],
+  );
 }
 
 export async function countNotes(db: Db): Promise<number> {
