@@ -26,6 +26,16 @@ Para ver a queima de fogos antes da hora, abra `/?virada`.
 
 Depois de publicar, `/api/health` responde `ok` quando o banco está acessível.
 
+### Com um Postgres seu
+
+Serve qualquer PostgreSQL 10 ou mais novo. Rode `supabase/migrations/0001_notes.sql` com o mesmo usuário que o mural vai usar:
+
+```bash
+psql "postgres://usuario:senha@servidor:5432/banco" -f supabase/migrations/0001_notes.sql
+```
+
+A conexão exige SSL fora de `localhost`. Se o banco não tem SSL e está na mesma rede interna do mural (Docker, Dokploy, Coolify), acrescente `?sslmode=disable` ao fim de `DATABASE_URL`. Não faça isso pela internet: a conexão ficaria sem criptografia.
+
 ## Personalizar
 
 - Seu nome no título e o horário da virada: `src/shared/config/site.ts`

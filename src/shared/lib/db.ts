@@ -17,11 +17,17 @@ export async function openLocalDb(dataDir?: string): Promise<Db> {
   return { query: async <T>(sql: string, params: (string | number)[] = []) => (await pg.query<T>(sql, params)).rows };
 }
 
+/** SSL é o padrão fora de localhost. Um `?sslmode=` no endereço tem a palavra final. */
+export function sslOptions(url: string): { ssl?: "require" | false } {
+  const { hostname, searchParams } = new URL(url);
+  if (searchParams.has("sslmode")) return {};
+  return { ssl: ["localhost", "127.0.0.1"].includes(hostname) ? false : "require" };
+}
+
 async function openPostgres(url: string): Promise<Db> {
   const { default: postgres } = await import("postgres");
   // prepare: false é exigido pelo pooler de transações do Supabase.
-  const local = ["localhost", "127.0.0.1"].includes(new URL(url).hostname);
-  const sql = postgres(url, { prepare: false, max: 5, connect_timeout: 10, ssl: local ? false : "require" });
+  const sql = postgres(url, { prepare: false, max: 5, connect_timeout: 10, ...sslOptions(url) });
   return {
     query: async <T>(text: string, params: (string | number)[] = []) =>
       [...(await sql.unsafe(text, params))] as unknown as T[],
