@@ -58,6 +58,7 @@ export async function readJson(request: Request, maxBytes = 8192): Promise<unkno
 
 /** HMAC do IP: permite limitar envios sem guardar o endereço. */
 export function ipHash(request: Request): string {
-  const ip = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
+  // Atrás do Cloudflare Tunnel, X-Real-IP é o do túnel, igual para todos os visitantes.
+  const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
   return createHmac("sha256", env().SESSION_SECRET).update(`ip:${ip}`).digest("hex");
 }
