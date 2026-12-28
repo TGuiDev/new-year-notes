@@ -5,6 +5,7 @@ import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
 import { Textarea } from "@/components/base/textarea/textarea";
+import { PaperBurst } from "@/features/scene/components/paper-burst";
 import { ApiError, api } from "@/shared/lib/api";
 import { cx } from "@/utils/cx";
 import { handOptions, paperOptions, stampOptions } from "../options";
@@ -61,12 +62,15 @@ export function ComposeModal({ isOpen, onOpenChange, onSent }: {
   return (
     <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="xl">
       <form onSubmit={submit} noValidate className="flex min-h-0 flex-col gap-2">
-        <ModalHeader title="Deixar uma mensagem" closeLabel="Fechar" />
+        <ModalHeader title="Colar minha mensagem" closeLabel="Fechar" />
         <ModalBody className="grid gap-6 md:grid-cols-[17rem_1fr]">
-          <div aria-hidden className="ceu flex items-center justify-center rounded-2xl p-6 md:sticky md:top-0 md:self-stretch">
+          <div aria-hidden className="relative flex items-center justify-center overflow-clip rounded-2xl bg-anil p-6 md:sticky md:top-0 md:self-stretch">
+            <PaperBurst palette={0} className="absolute -end-16 -top-16 size-56" />
+            <PaperBurst palette={1} className="absolute -start-14 -bottom-14 size-44" />
             <PaperNote
               note={{ ...draft, message: draft.message || "Sua mensagem aparece aqui.", name: draft.name || "Seu nome" }}
-              className="max-h-80 max-w-64 -rotate-2 overflow-hidden"
+              className="max-w-64 -rotate-2"
+              clamp
             />
           </div>
           <div className="flex min-w-0 flex-col gap-5">
@@ -126,8 +130,8 @@ export function ComposeModal({ isOpen, onOpenChange, onSent }: {
         </ModalBody>
         <ModalFooter>
           <p role="alert" className="text-body-regular text-text-error-primary sm:me-auto">{failure}</p>
-          <Button type="submit" aria-busy={sending || undefined} aria-disabled={sending || undefined} className="h-11 px-4 text-tinta">
-            {sending ? "Pendurando…" : "Deixar mensagem"}
+          <Button type="submit" aria-busy={sending || undefined} aria-disabled={sending || undefined} className="h-11 px-5 text-tinta">
+            {sending ? "Colando…" : "Colar mensagem"}
           </Button>
         </ModalFooter>
       </form>

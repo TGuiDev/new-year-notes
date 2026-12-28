@@ -1,15 +1,17 @@
 "use client";
 
-import confetti from "canvas-confetti";
-import { MotionConfig } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { RiQuillPenLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { toast } from "@/components/base/toast/toast";
 import { Countdown } from "@/features/scene/components/countdown";
-import { Fireworks } from "@/features/scene/components/fireworks";
-import { Sea } from "@/features/scene/components/sea";
-import { Stars } from "@/features/scene/components/stars";
+import { GiantYear } from "@/features/scene/components/giant-year";
+import { PaperBurst } from "@/features/scene/components/paper-burst";
+import { Party } from "@/features/scene/components/party";
+import { Scraps } from "@/features/scene/components/scraps";
+import { Sidewalk } from "@/features/scene/components/sidewalk";
+import { confettiFrom } from "@/features/scene/confetti";
 import { useSecondsLeft } from "@/features/scene/use-seconds-left";
 import { site } from "@/shared/config/site";
 import { api } from "@/shared/lib/api";
@@ -17,38 +19,32 @@ import { cx } from "@/utils/cx";
 import { mergeLatest } from "../merge";
 import type { Note, NotePage } from "../schema";
 import { ComposeModal } from "./compose-modal";
-import { HangingNote } from "./hanging-note";
 import { ReadModal } from "./read-modal";
-import { Wire } from "./wire";
+import { TapedNote } from "./taped-note";
 
 const REFRESH_MS = 20_000;
 const PARTY_MS = 45_000;
 
-let shoot: confetti.CreateTypes | undefined;
+const NOTES_PER_BURST = 5;
 
-function sparkle(element: HTMLElement) {
-  // Sem worker: a política de segurança da página não permite.
-  shoot ??= confetti.create(undefined, { resize: true, useWorker: false });
-  const { left, top, width } = element.getBoundingClientRect();
-  void shoot({
-    origin: { x: (left + width / 2) / innerWidth, y: Math.max(0, top + 30) / innerHeight },
-    particleCount: 70,
-    spread: 110,
-    startVelocity: 26,
-    scalar: 0.7,
-    colors: ["#ffd166", "#fbf9f4", "#f6b27d"],
-    disableForReducedMotion: true,
-  });
-}
-
-/** Vãos vazios que completam a última linha do varal em cada largura. */
-function fillerClass(count: number, i: number) {
-  const missing = (columns: number) => (columns - (count % columns)) % columns;
-  return cx(
-    "relative hidden h-10",
-    i < missing(2) ? "sm:block" : "sm:hidden",
-    i < missing(3) ? "lg:block" : "lg:hidden",
-    i < missing(4) ? "2xl:block" : "2xl:hidden",
+/** Fogos de papel saindo das margens, um a cada poucas mensagens. */
+function MarginBursts({ count }: { count: number }) {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      {Array.from({ length: count }, (_, i) => (
+        <motion.div
+          key={i}
+          initial={{ scale: 0 }}
+          whileInView={{ scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ type: "spring", stiffness: 120, damping: 12 }}
+          className={cx("absolute size-56 -translate-y-1/2 sm:size-80", i % 2 ? "-end-24 sm:-end-28" : "-start-24 sm:-start-28")}
+          style={{ top: `${((i + 0.5) / count) * 100}%` }}
+        >
+          <PaperBurst palette={i + 3} spin className="size-full" />
+        </motion.div>
+      ))}
+    </div>
   );
 }
 
@@ -118,73 +114,90 @@ export function Mural({ initial }: { initial: NotePage | null }) {
     setNotes((current) => [note, ...current.filter((n) => n.id !== note.id)]);
     setTotal((t) => t + 1);
     setFailed(false);
-    toast.success("Sua mensagem está no varal. Obrigado!");
+    toast.success("Mensagem colada no mural. Obrigado!");
+  };
+
+  const onStuck = (element: HTMLElement) => {
+    setFreshId(null);
+    confettiFrom(element);
   };
 
   const cta = (
-    <Button leadingIcon={RiQuillPenLine} onClick={() => setComposing(true)} className="h-12 rounded-full px-5 text-headline-medium text-tinta">
-      Deixar uma mensagem
+    <Button
+      leadingIcon={RiQuillPenLine}
+      onClick={() => setComposing(true)}
+      className="h-14 -rotate-1 rounded-none px-5 font-letreiro text-xl text-tinta shadow-adesivo-sol transition-transform hover:-translate-y-0.5 hover:rotate-0 active:translate-0.5 sm:text-2xl"
+    >
+      Colar minha mensagem
     </Button>
   );
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative flex min-h-dvh flex-col overflow-x-clip">
-        <div className="ceu flex flex-1 flex-col">
-        <Stars />
-        <Fireworks party={party} />
-        <header className="relative mx-auto flex w-full max-w-6xl flex-col items-start gap-8 px-5 pt-14 pb-16 sm:px-8 sm:pt-20">
-          <h1 className="max-w-[19ch] font-letreiro text-[clamp(2.75rem,8.5vw,6.5rem)] leading-[1.02] text-balance text-espuma">
-            Deixe uma mensagem para o {site.ownerName ? `${site.year} de ${site.ownerName}` : `meu ${site.year}`}
-          </h1>
-          <div className="flex w-full flex-wrap items-end justify-between gap-x-12 gap-y-8">
-            <Countdown seconds={turned || party ? 0 : seconds} />
-            {cta}
+      <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-anil">
+        <div aria-hidden className="reticula absolute inset-0" />
+
+        <header className="relative">
+          <PaperBurst palette={0} spin className="absolute -end-36 -top-36 size-80 sm:-end-16 sm:-top-24 sm:size-[clamp(24rem,42vw,44rem)]" />
+          <PaperBurst palette={2} spin className="absolute start-[47%] top-4 hidden size-[17vw] max-w-72 lg:block" />
+          <PaperBurst palette={1} spin className="absolute -start-24 bottom-0 size-64 sm:size-96" />
+          {/* Fora da área do título, para não cair sobre as letras. */}
+          <div className="absolute inset-x-0 top-[40%] bottom-0 lg:start-[47%] lg:top-0">
+            <Scraps count={26} seed={2027} />
+          </div>
+
+          <div className="relative mx-auto flex max-w-[90rem] flex-col gap-8 px-5 pt-12 sm:px-12 sm:pt-16 lg:px-20">
+            <h1 className="font-letreiro text-[clamp(2.6rem,6.4vw,6rem)] leading-none text-creme">
+              <span className="block max-w-[10ch]">Deixe uma mensagem para {site.ownerName ? `${site.ownerName} em` : "o meu"}</span>
+              <span className="sr-only">{site.year}</span>
+            </h1>
+            <div className="flex flex-wrap items-center gap-x-10 gap-y-7">
+              <div className="-rotate-2 bg-marinho px-5 py-3 shadow-adesivo-coral">
+                <Countdown seconds={turned || party ? 0 : seconds} />
+              </div>
+              {cta}
+            </div>
+          </div>
+          <div className="relative pt-8">
+            <GiantYear year={site.year} />
           </div>
         </header>
 
-        <main className="relative flex-1 pb-24">
-          <h2 className="sr-only">Mensagens no varal{total ? ` (${total})` : ""}</h2>
+        <main className="relative flex-1 pt-10 pb-24 sm:pt-0">
+          <h2 className="sr-only">Mensagens no mural{total ? ` (${total})` : ""}</h2>
+          <MarginBursts count={Math.ceil(notes.length / NOTES_PER_BURST)} />
+          <Scraps count={16 + Math.min(notes.length * 4, 120)} seed={31} />
           {failed ? (
-            <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-5 py-10 text-center">
+            <div className="relative mx-auto flex max-w-md flex-col items-center gap-4 px-5 py-10 text-center">
               <p className="text-headline-medium">Não foi possível carregar as mensagens.</p>
               <Button variant="secondary" onClick={retry} className="h-11 px-4">Tentar de novo</Button>
             </div>
           ) : notes.length === 0 ? (
-            <div className="relative">
-              <div className="grid grid-cols-2 lg:grid-cols-4">
-                {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className={cx("relative h-10", i > 1 && "hidden lg:block")}><Wire index={i} /></div>
-                ))}
-              </div>
-              <p className="mx-auto max-w-md px-5 py-12 text-center text-headline-medium">
-                O varal ainda está vazio. A primeira mensagem pode ser a sua.
-              </p>
-            </div>
+            <p className="relative mx-auto max-w-lg px-5 py-12 text-center font-letreiro text-3xl leading-tight text-creme">
+              O mural ainda está vazio. A primeira mensagem pode ser a sua.
+            </p>
           ) : (
-            <>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-                {notes.map((note, i) => (
-                  <HangingNote key={note.id} note={note} index={i} fresh={note.id === freshId} onOpen={() => setReading(note)} onLanded={sparkle} />
-                ))}
-                {[0, 1, 2].map((i) => (
-                  <li key={`vao-${i}`} aria-hidden className={fillerClass(notes.length, i)}><Wire index={notes.length + i} /></li>
+            <div className="relative mx-auto max-w-[100rem] px-6 sm:px-12 lg:px-20">
+              <ul className="grid grid-cols-1 items-start gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                {notes.map((note) => (
+                  <TapedNote key={note.id} note={note} fresh={note.id === freshId} onOpen={() => setReading(note)} onStuck={onStuck} />
                 ))}
               </ul>
               {cursor !== null && (
-                <div className="flex justify-center px-5">
+                <div className="mt-16 flex justify-center">
                   <Button variant="secondary" onClick={loadMore} disabled={loadingMore} className="h-11 px-4">
                     {loadingMore ? "Carregando…" : "Ver mensagens anteriores"}
                   </Button>
                 </div>
               )}
-            </>
+            </div>
           )}
         </main>
-        </div>
-        <Sea />
+
+        <Sidewalk>{cta}</Sidewalk>
       </div>
 
+      {party && <Party />}
       <ComposeModal isOpen={composing} onOpenChange={setComposing} onSent={onSent} />
       <ReadModal note={reading} onClose={() => setReading(null)} />
     </MotionConfig>

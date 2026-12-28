@@ -6,7 +6,7 @@ import { site } from "@/shared/config/site";
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export function Countdown({ seconds }: { seconds: number | null }) {
-  if (seconds === 0) return <p className="font-letreiro text-3xl text-luz sm:text-4xl">Feliz {site.year}!</p>;
+  if (seconds === 0) return <p className="font-letreiro text-4xl leading-tight text-sol sm:text-5xl">Feliz {site.year}!</p>;
 
   const s = seconds ?? 0;
   const parts = [
@@ -16,12 +16,12 @@ export function Countdown({ seconds }: { seconds: number | null }) {
     { value: s % 60, one: "segundo", many: "segundos" },
   ];
   return (
-    <div role="timer" aria-label={`Contagem até ${site.year}, no horário de Brasília`} className="flex gap-5 sm:gap-8">
+    <div role="timer" aria-label={`Contagem até ${site.year}, no horário de Brasília`} className="flex gap-4 sm:gap-7">
       {parts.map(({ value, one, many }) => {
         const text = seconds === null ? "--" : String(value).padStart(2, "0");
         return (
           <div key={one} className="flex flex-col">
-            <span className="relative flex overflow-hidden font-letreiro py-1 text-4xl leading-[1.35] text-luz sm:text-5xl">
+            <span className="relative flex overflow-hidden font-letreiro py-1 text-3xl leading-[1.35] text-sol sm:text-[2.75rem]">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
                   key={text}

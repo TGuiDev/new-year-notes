@@ -28,3 +28,10 @@
 
 ## Fora do escopo
 Contas, edição pelo autor, aprovação prévia, imagens, várias páginas de mural.
+
+## Revisão visual: Cartaz (escolhida entre quatro maquetes)
+Substitui o cenário de céu, mar e varal.
+- Pôster chapado em anil, com "2027" gigante, fogos de papel recortado, retícula e calçadão no rodapé.
+- Mensagens são papéis dobrados, colados com fita e carimbados com a data de envio.
+- Ao enviar, o papel é colado no mural e solta confete. Na virada, fogos de papel e confete por 45 segundos.
+- Vocabulário: "Colar minha mensagem", "Mensagem colada".

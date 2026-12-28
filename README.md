@@ -1,6 +1,6 @@
 # Mural de ano novo
 
-Uma página onde as pessoas deixam mensagens de ano novo, penduradas num varal de luzes. Feita com Next.js, Tailwind v4, BoardUI, Motion e PostgreSQL.
+Uma página onde as pessoas deixam mensagens de ano novo, coladas num cartaz de papel recortado. Feita com Next.js, Tailwind v4, BoardUI, Motion e PostgreSQL.
 
 ## Rodar localmente
 

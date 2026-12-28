@@ -21,7 +21,7 @@ export function Choice<T extends string>({ label, value, onChange, options, clas
             value={option.value}
             className={cx(
               "flex min-h-11 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-border-button-default p-2 text-center text-caption-1-medium text-text-secondary outline-none transition-colors",
-              "hover:border-border-button-hover data-[selected]:border-luz data-[selected]:bg-background-tertiary-default data-[selected]:text-text-primary",
+              "hover:border-border-button-hover data-[selected]:border-sol data-[selected]:bg-background-tertiary-default data-[selected]:text-text-primary",
               "data-[focus-visible]:ring-2 data-[focus-visible]:ring-border-focus-ring",
             )}
           >

@@ -1,11 +1,12 @@
-/* Tokens do mural, somados aos do BoardUI. O app usa sempre o tema escuro. */
+/* Tokens do cartaz, somados aos do BoardUI. O app usa sempre o tema escuro. */
 @theme {
-  --color-noite: #101c42;
-  --color-mare: #1d4468;
-  --color-lagoa: #3a7a8c;
-  --color-aurora: #f6b27d;
-  --color-luz: #ffd166;
-  --color-espuma: #f4f7fb;
+  --color-anil: #2437a8;
+  --color-marinho: #14205f;
+  --color-sol: #ffcf3f;
+  --color-coral: #ff6a4d;
+  --color-chiclete: #ff9fc0;
+  --color-creme: #fff3dc;
+  --color-jade: #2bb39a;
   --color-tinta: #1b1f3b;
 
   /* As cores que se veste na virada. */
@@ -21,65 +22,74 @@
   --font-bastao: var(--font-shantell), sans-serif;
   --font-maquina: var(--font-elite), monospace;
 
-  --shadow-papel: 0 1px 1px rgb(8 14 36 / 0.25), 0 14px 28px -10px rgb(8 14 36 / 0.55);
+  /* Sombras chapadas, de papel recortado. */
+  --shadow-recorte: 8px 9px 0 var(--color-marinho);
+  --shadow-adesivo-sol: 6px 6px 0 var(--color-sol);
+  --shadow-adesivo-coral: 6px 6px 0 var(--color-coral);
 
-  --animate-piscar: piscar 4s ease-in-out infinite;
-  --animate-onda: onda 9s ease-in-out infinite alternate;
-  @keyframes piscar {
-    50% { opacity: 0.45; }
-  }
-  @keyframes onda {
-    from { transform: translateX(-3%); }
-    to { transform: translateX(3%); }
+  --animate-girar: girar 90s linear infinite;
+  @keyframes girar {
+    to { transform: rotate(360deg); }
   }
 }
 
 .dark {
-  --color-accent-300: #ffe3a1;
-  --color-accent-400: #ffdc85;
-  --color-accent-500: #ffd166;
-  --color-accent-600: #f9bd45;
-  --color-accent-700: #e6a52b;
-  --color-background-full: #16284f;
-  --color-background-primary-default: #21396a;
-  --color-background-primary-hover: #2a457c;
-  --color-background-primary-active: #1c325f;
-  --color-background-secondary-default: #1c3260;
-  --color-background-secondary-hover: #21396a;
-  --color-background-tertiary-default: #21396a;
-  --color-background-tertiary-hover: #2a457c;
-  --color-border-button-default: #3a568c;
-  --color-border-button-hover: #5b78b0;
-  --color-separator-border: #2a457c;
-  --color-text-primary: #f4f7fb;
-  --color-text-secondary: #c3d0e6;
-  --color-text-tertiary: #a3b4d1;
-  --color-text-placeholder: #a3b4d1;
-  --color-foreground-icon-secondary: #c3d0e6;
-  --color-foreground-icon-tertiary: #a3b4d1;
+  --color-accent-300: #ffb3a3;
+  --color-accent-400: #ff957e;
+  --color-accent-500: #ff7e64;
+  --color-accent-600: #ff6a4d;
+  --color-accent-700: #ec5234;
+  --color-border-focus-ring: var(--color-sol);
+  --color-background-full: #19277a;
+  --color-background-primary-default: #2437a8;
+  --color-background-primary-hover: #2d43c0;
+  --color-background-primary-active: #1e2e8e;
+  --color-background-secondary-default: #1e2e8e;
+  --color-background-secondary-hover: #2437a8;
+  --color-background-tertiary-default: #2437a8;
+  --color-background-tertiary-hover: #2d43c0;
+  --color-border-button-default: #4a5fd0;
+  --color-border-button-hover: #7f91ee;
+  --color-separator-border: #33479f;
+  --color-text-primary: #fff9ee;
+  --color-text-secondary: #d5dcff;
+  --color-text-tertiary: #bcc7fb;
+  --color-text-placeholder: #bcc7fb;
+  --color-text-error-primary: #ffb3a3;
+  --color-foreground-icon-secondary: #d5dcff;
+  --color-foreground-icon-tertiary: #bcc7fb;
 }
 
 html.dark {
-  background-color: var(--color-noite);
+  background-color: var(--color-anil);
 }
 body {
   background-color: transparent;
 }
 
-@utility ceu {
-  background-image: linear-gradient(
-    180deg,
-    var(--color-noite) 0%,
-    var(--color-noite) 28%,
-    var(--color-mare) 64%,
-    var(--color-lagoa) 86%,
-    var(--color-aurora) 100%
-  );
+/* Retícula de impressão, mais densa para baixo. */
+@utility reticula {
+  background-image: radial-gradient(circle, var(--color-marinho) 2.4px, transparent 2.8px);
+  background-size: 12px 12px;
+  opacity: 0.5;
+  mask-image: linear-gradient(transparent, black 90%);
+}
+
+/* Papel com grão de fibra e uma dobra no meio. */
+@utility papel {
+  background-image:
+    linear-gradient(178deg, rgb(255 255 255 / 0.3), transparent 22%, transparent 49.6%, rgb(0 0 0 / 0.1) 50%, rgb(255 255 255 / 0.25) 50.8%, transparent 62%, rgb(0 0 0 / 0.07)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Fita adesiva listrada, com as pontas picotadas. */
+@utility fita {
+  background-image: repeating-linear-gradient(45deg, transparent 0 9px, rgb(255 255 255 / 0.55) 9px 13px);
+  clip-path: polygon(0 0, 3% 25%, 0 50%, 3% 75%, 0 100%, 100% 100%, 97% 75%, 100% 50%, 97% 25%, 100% 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-piscar,
-  .animate-onda {
+  .animate-girar {
     animation: none;
   }
 }
